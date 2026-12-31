@@ -9,3 +9,6 @@ local.properties
 *.iml
 *.keystore
 *.jks
+
+*.apk
+*.idsig
