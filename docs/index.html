@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cookie 转换器 — JSON / Cookie 头 / cookies.txt</title>
-  <meta name="description" content="在浏览器本地转换 Cookie 请求头、浏览器导出的 JSON 和 Netscape cookies.txt，不上传你的 Cookie。">
+  <meta name="description" content="在浏览器本地转换 Cookie 请求头、浏览器导出的 JSON 和 Netscape cookies.txt，不上传你的 Cookie。Android 版内置网页提取器。">
   <meta name="theme-color" content="#f7f3ea">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -391,6 +391,110 @@ textarea::placeholder {
   border-radius: 5px;
 }
 
+.extract-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 14px 18px;
+}
+
+.extract-copy {
+  min-width: 0;
+}
+
+.extract-copy h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.extract-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.extract-panel .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.extract-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.extract-dialog::backdrop {
+  background: rgba(8, 12, 10, 0.62);
+}
+
+.dialog-box {
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+
+.dialog-box h2 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+
+.dialog-box p {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.dialog-box ol {
+  margin: 10px 0;
+  padding-left: 21px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.dialog-box li {
+  padding-left: 2px;
+}
+
+.dialog-box code {
+  border-radius: 5px;
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dialog-actions form {
+  margin: 0;
+}
+
+.dialog-actions .button {
+  text-decoration: none;
+}
+
 .status {
   margin: 16px 0 8px;
   padding: 10px 12px;
@@ -499,6 +603,15 @@ footer .sep {
   .panel-foot .button {
     flex: 1;
   }
+
+  .extract-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .extract-panel .button {
+    width: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -537,6 +650,14 @@ footer .sep {
 
   <main>
     <p class="lede">在 <strong>Cookie 请求头</strong>、<strong>浏览器导出的 JSON</strong> 和 <strong>Netscape cookies.txt</strong> 之间互相转换。粘贴即可转换，<strong>Cookie 不会离开这台设备</strong>。</p>
+
+    <section class="panel extract-panel" aria-labelledby="extractTitle">
+      <div class="extract-copy">
+        <h2 id="extractTitle">提取 Cookie</h2>
+        <p id="extractDescription">Android App 内置网页提取器：打开目标网站并登录后，一键提取当前页面的 Cookie。网页版请查看浏览器扩展提取方法。</p>
+      </div>
+      <button class="button secondary" id="extractCookieBtn" type="button">提取 Cookie</button>
+    </section>
 
     <section class="workspace" aria-label="转换区">
       <article class="panel">
@@ -600,6 +721,25 @@ footer .sep {
     <span class="sep">·</span>
     <a href="https://github.com/FAKE-LIE/cookie-converter/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
   </footer>
+
+  <dialog class="extract-dialog" id="extractDialog" aria-labelledby="extractDialogTitle">
+    <div class="dialog-box">
+      <h2 id="extractDialogTitle">怎么提取 Cookie？</h2>
+      <p>网页版受浏览器安全限制，不能直接读取其他网站的 Cookie。推荐使用浏览器扩展导出：</p>
+      <ol>
+        <li>安装 <strong>Get cookies.txt LOCALLY</strong> 浏览器扩展（Chrome / Edge / Firefox）。</li>
+        <li>登录目标网站，在页面上用扩展导出 <code>cookies.txt</code>，或复制 Cookie 请求头。</li>
+        <li>回到本页面粘贴，再选择要输出的格式（如 Netscape <code>cookies.txt</code>）。</li>
+      </ol>
+      <p>Android App 还内置了提取网页：打开 App 里的「提取 Cookie」，输入网址并登录后，即可一键提取当前页面的 Cookie。</p>
+      <div class="dialog-actions">
+        <a class="button ghost" href="https://github.com/FAKE-LIE/cookie-converter/releases/latest" target="_blank" rel="noopener">下载 Android App</a>
+        <form method="dialog">
+          <button class="button secondary" type="submit">知道了</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
 
   <script type="module">
 // Cookie Converter — tiny, dependency-free cookie format converter.
@@ -1075,9 +1215,24 @@ function init() {
     example: byId('exampleBtn'),
     clear: byId('clearBtn'),
     themeToggle: byId('themeToggle'),
+    extractBtn: byId('extractCookieBtn'),
+    extractDescription: byId('extractDescription'),
+    extractDialog: byId('extractDialog'),
   };
 
   if (!elements.input) return;
+
+  const hasNativeExtractor =
+    window.AndroidApp && typeof window.AndroidApp.openCookieExtractor === 'function';
+
+  if (elements.extractDescription) {
+    elements.extractDescription.textContent = hasNativeExtractor
+      ? '已内置网页提取器：输入网址并登录，点击一次即可提取当前页面的 Cookie。'
+      : '网页版受浏览器安全限制，不能跨站读取 Cookie；请用浏览器扩展，或使用 Android App 的内置提取网页。';
+  }
+  if (elements.extractBtn) {
+    elements.extractBtn.textContent = hasNativeExtractor ? '打开内置提取网页' : '查看提取方法';
+  }
 
   let debounceTimer = 0;
 
@@ -1163,6 +1318,59 @@ function init() {
     elements.input.value = '';
     convert();
   });
+
+  elements.extractBtn.addEventListener('click', () => {
+    if (hasNativeExtractor) {
+      try {
+        window.AndroidApp.openCookieExtractor();
+      } catch {
+        setStatus('error', '无法打开内置提取网页。');
+      }
+      return;
+    }
+
+    if (!elements.extractDialog) return;
+    if (typeof elements.extractDialog.showModal === 'function') {
+      elements.extractDialog.showModal();
+    } else {
+      elements.extractDialog.setAttribute('open', '');
+    }
+  });
+
+  if (elements.extractDialog) {
+    elements.extractDialog.addEventListener('click', (event) => {
+      if (event.target === elements.extractDialog) {
+        if (typeof elements.extractDialog.close === 'function') {
+          elements.extractDialog.close();
+        } else {
+          elements.extractDialog.removeAttribute('open');
+        }
+      }
+    });
+  }
+
+  window.__cookieConverterOnExtract = (payload) => {
+    if (!payload || typeof payload.cookie !== 'string' || !payload.cookie.trim()) {
+      setStatus('error', '没有从当前页面提取到 Cookie。');
+      return;
+    }
+
+    elements.input.value = payload.cookie;
+    elements.inputFormat.value = 'header';
+
+    try {
+      const host = new URL(payload.url).hostname;
+      if (host) elements.defaultDomain.value = host;
+    } catch {
+      // No usable URL; keep the current default domain.
+    }
+
+    if (elements.outputFormat.value === 'header') {
+      elements.outputFormat.value = 'netscape';
+    }
+
+    convert();
+  };
 
   elements.copy.addEventListener('click', async () => {
     const text = elements.output.value;

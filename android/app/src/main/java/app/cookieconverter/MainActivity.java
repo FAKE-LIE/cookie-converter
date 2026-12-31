@@ -17,10 +17,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
+    private static final int REQUEST_EXTRACT_COOKIES = 1001;
+
     private WebView webView;
 
     @Override
@@ -64,6 +69,33 @@ public class MainActivity extends Activity {
                 Toast.makeText(MainActivity.this, "请使用页面里的「下载」按钮保存文件", Toast.LENGTH_SHORT).show());
 
         webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_EXTRACT_COOKIES
+                || resultCode != RESULT_OK
+                || data == null) {
+            return;
+        }
+
+        String url = data.getStringExtra(CookieExtractorActivity.EXTRA_URL);
+        String cookie = data.getStringExtra(CookieExtractorActivity.EXTRA_COOKIE);
+        if (cookie == null || cookie.trim().isEmpty()) {
+            return;
+        }
+
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("url", url == null ? "" : url);
+            payload.put("cookie", cookie);
+            String script = "window.__cookieConverterOnExtract && "
+                    + "window.__cookieConverterOnExtract(" + payload + ")";
+            webView.evaluateJavascript(script, null);
+        } catch (JSONException ignored) {
+            // The page already received valid cookie data; this should not happen.
+        }
     }
 
     @Override
@@ -143,6 +175,13 @@ public class MainActivity extends Activity {
                         ClipData.newPlainText("Cookie", text == null ? "" : text));
                 Toast.makeText(MainActivity.this, "已复制", Toast.LENGTH_SHORT).show();
             });
+        }
+
+        @JavascriptInterface
+        public void openCookieExtractor() {
+            runOnUiThread(() -> startActivityForResult(
+                    new Intent(MainActivity.this, CookieExtractorActivity.class),
+                    REQUEST_EXTRACT_COOKIES));
         }
 
         private String sanitizeFilename(String filename) {

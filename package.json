@@ -1,6 +1,6 @@
 {
   "name": "cookie-converter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "在浏览器本地转换 Cookie 请求头、浏览器 JSON 和 Netscape cookies.txt。",

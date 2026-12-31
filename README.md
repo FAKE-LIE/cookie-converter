@@ -10,8 +10,9 @@
 <p align="center">
   <a href="https://github.com/FAKE-LIE/cookie-converter/actions/workflows/ci.yml"><img src="https://github.com/FAKE-LIE/cookie-converter/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/FAKE-LIE/cookie-converter/actions/workflows/android.yml"><img src="https://github.com/FAKE-LIE/cookie-converter/actions/workflows/android.yml/badge.svg" alt="Android build"></a>
+  <img src="https://img.shields.io/badge/Version-1.0.1-06B6D4.svg" alt="Version 1.0.1">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License">
-  <img src="https://img.shields.io/badge/Privacy-100%25%20local-0F766E.svg" alt="100% local">
+  <img src="https://img.shields.io/badge/Privacy-No%20upload-0F766E.svg" alt="No upload">
 </p>
 
 在浏览器和 Android 上转换 Cookie 格式：**Cookie 请求头** ↔ **浏览器 JSON** ↔ **Netscape cookies.txt**。所有转换都在本地完成，Cookie 不会离开你的设备。
@@ -22,7 +23,8 @@
 - **自动识别输入** —— 粘贴即可转换；兼容 Cookie-Editor、EditThisCookie 和 `{ "cookies": [...] }`
 - **属性完整** —— domain、path、过期时间、httpOnly、secure、sameSite、`#HttpOnly_`
 - **100% 本地处理** —— 没有后端、没有统计、没有第三方请求
-- **离线可用** —— PWA 可添加到主屏幕；Android APK 不申请联网权限
+- **离线可用** —— PWA 可添加到主屏幕；Android 转换功能离线可用
+- **内置网页提取** —— Android App 带网页提取器，登录后一键提取当前页面 Cookie
 - **零依赖** —— 原生 JavaScript，构建不需要安装 npm 包
 
 ## 界面预览
@@ -47,13 +49,31 @@
 到 [Releases](https://github.com/FAKE-LIE/cookie-converter/releases/latest) 下载 APK 并安装。
 
 - Android 10 及以上
-- 不申请 `INTERNET` 权限，完整离线
+- 转换器离线运行；内置提取网页需要联网加载目标网站
 - 复制使用系统剪贴板，下载保存到 **下载/CookieConverter/**
 - 外部链接交给系统浏览器打开
 
 ### 离线单文件
 
 Releases 里的 `cookie-converter.html` 已内联全部 CSS 和 JS，下载后双击即可离线使用。
+
+## 提取 Cookie
+
+### Android 内置提取网页
+
+1. 在 App 中点击「**提取 Cookie**」。
+2. 输入要提取的网址（例如 `https://www.youtube.com/`），点「**打开**」。
+3. 在应用内网页登录目标网站。
+4. 点「**提取当前页面 Cookie**」。
+5. 返回后 Cookie 请求头会自动填入转换器，默认域名会填入当前网站域名；如果当前输出格式是「Cookie 请求头」，会自动切换到 Netscape `cookies.txt`，也可以再选其它格式。
+
+> 内置提取器只能拿到当前网址可用的 `name=value` 请求头，不包含 `HttpOnly`、`Secure`、`SameSite` 等属性，也无法知道每个 Cookie 的原始作用域；默认域名使用的是当前网址的域名。需要完整属性的 `cookies.txt` 时，推荐用浏览器扩展 **Get cookies.txt LOCALLY** 导出。
+>
+> 内置网页需要 `INTERNET` 权限来加载你打开的网站；提取和转换仍在本机完成，不会把 Cookie 上传到本项目服务器。
+
+### 网页版
+
+由于浏览器安全限制，网页版无法直接读取其他网站的 Cookie。请使用浏览器扩展导出，或使用 Android App 的内置提取网页。
 
 ## 支持的格式
 
@@ -115,7 +135,7 @@ sid=abc123; theme=dark; prefs=lang%3Dzh
 - 页面没有后端、分析脚本、字体 CDN 或其他第三方请求
 - Cookie 内容不写入 `localStorage`；只保存主题偏好（`light` / `dark`）
 - 下载文件由浏览器本地生成
-- Android App 没有 `INTERNET` 权限
+- Android App 的转换器离线运行；内置提取网页会访问你输入的网站，提取结果只保存在本机
 
 ## 本地开发
 
@@ -164,9 +184,25 @@ cd android
 npm test && npm run build
 ```
 
+## 更新日志
+
+### v1.0.1
+
+- Android 新增内置网页提取器：打开网站、登录后一键提取当前页面 Cookie
+- 网页界面新增「提取 Cookie」入口和浏览器扩展提取说明
+- 提取结果自动填入转换器并带上当前域名
+- Android 版本号更新到 1.0.1（versionCode 2）
+
+### v1.0.0
+
+- Cookie 请求头、浏览器 JSON、Netscape cookies.txt 三种格式互转
+- PWA 与可直接打开的离线单文件 HTML，以及 Android APK
+
 ## 许可证
 
 [MIT](LICENSE)
+
+---
 
 <p align="center"><sub>如果这个工具对你有用，欢迎给个 Star ⭐</sub></p>
 
@@ -180,6 +216,7 @@ Convert between **Cookie request headers**, **browser JSON exports** (Cookie-Edi
 
 - [Try it online](https://fake-lie.github.io/cookie-converter/) · [Demo with example data](https://fake-lie.github.io/cookie-converter/?demo=1)
 - [Download the Android APK](https://github.com/FAKE-LIE/cookie-converter/releases/latest)
-- Everything runs client-side; the Android app requests no `INTERNET` permission
+- Everything runs client-side; the Android app includes a built-in WebView extractor that requests `INTERNET` only to load the site you choose
+- Cookies are extracted and converted locally and are never uploaded
 - PWA-ready, offline-capable, dependency-free
 - MIT licensed

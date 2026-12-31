@@ -471,9 +471,24 @@ function init() {
     example: byId('exampleBtn'),
     clear: byId('clearBtn'),
     themeToggle: byId('themeToggle'),
+    extractBtn: byId('extractCookieBtn'),
+    extractDescription: byId('extractDescription'),
+    extractDialog: byId('extractDialog'),
   };
 
   if (!elements.input) return;
+
+  const hasNativeExtractor =
+    window.AndroidApp && typeof window.AndroidApp.openCookieExtractor === 'function';
+
+  if (elements.extractDescription) {
+    elements.extractDescription.textContent = hasNativeExtractor
+      ? '已内置网页提取器：输入网址并登录，点击一次即可提取当前页面的 Cookie。'
+      : '网页版受浏览器安全限制，不能跨站读取 Cookie；请用浏览器扩展，或使用 Android App 的内置提取网页。';
+  }
+  if (elements.extractBtn) {
+    elements.extractBtn.textContent = hasNativeExtractor ? '打开内置提取网页' : '查看提取方法';
+  }
 
   let debounceTimer = 0;
 
@@ -559,6 +574,59 @@ function init() {
     elements.input.value = '';
     convert();
   });
+
+  elements.extractBtn.addEventListener('click', () => {
+    if (hasNativeExtractor) {
+      try {
+        window.AndroidApp.openCookieExtractor();
+      } catch {
+        setStatus('error', '无法打开内置提取网页。');
+      }
+      return;
+    }
+
+    if (!elements.extractDialog) return;
+    if (typeof elements.extractDialog.showModal === 'function') {
+      elements.extractDialog.showModal();
+    } else {
+      elements.extractDialog.setAttribute('open', '');
+    }
+  });
+
+  if (elements.extractDialog) {
+    elements.extractDialog.addEventListener('click', (event) => {
+      if (event.target === elements.extractDialog) {
+        if (typeof elements.extractDialog.close === 'function') {
+          elements.extractDialog.close();
+        } else {
+          elements.extractDialog.removeAttribute('open');
+        }
+      }
+    });
+  }
+
+  window.__cookieConverterOnExtract = (payload) => {
+    if (!payload || typeof payload.cookie !== 'string' || !payload.cookie.trim()) {
+      setStatus('error', '没有从当前页面提取到 Cookie。');
+      return;
+    }
+
+    elements.input.value = payload.cookie;
+    elements.inputFormat.value = 'header';
+
+    try {
+      const host = new URL(payload.url).hostname;
+      if (host) elements.defaultDomain.value = host;
+    } catch {
+      // No usable URL; keep the current default domain.
+    }
+
+    if (elements.outputFormat.value === 'header') {
+      elements.outputFormat.value = 'netscape';
+    }
+
+    convert();
+  };
 
   elements.copy.addEventListener('click', async () => {
     const text = elements.output.value;

@@ -1,4 +1,4 @@
-const CACHE = 'cookie-converter-v1';
+const CACHE = 'cookie-converter-v2';
 const ASSETS = [
   './',
   './index.html',
