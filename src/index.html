@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie 转换器 — JSON / Cookie 头 / cookies.txt</title>
+  <meta name="description" content="在浏览器本地转换 Cookie 请求头、浏览器导出的 JSON 和 Netscape cookies.txt，不上传你的 Cookie。">
+  <meta name="theme-color" content="#f7f3ea">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var theme = '';
+      try { theme = localStorage.getItem('cookie-converter-theme') || ''; } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Cookie 转换器首页">
+      <img class="brand-icon" src="icons/icon.svg" width="36" height="36" alt="">
+      <span class="brand-text">
+        <strong>Cookie 转换器</strong>
+        <small>Cookie header · JSON · cookies.txt</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <span class="privacy-pill" title="所有转换都在浏览器本地完成">🔒 本地处理</span>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="lede">在 <strong>Cookie 请求头</strong>、<strong>浏览器导出的 JSON</strong> 和 <strong>Netscape cookies.txt</strong> 之间互相转换。粘贴即可转换，<strong>Cookie 不会离开这台设备</strong>。</p>
+
+    <section class="workspace" aria-label="转换区">
+      <article class="panel">
+        <div class="panel-head">
+          <label for="inputFormat">输入格式</label>
+          <select id="inputFormat">
+            <option value="auto" selected>自动识别</option>
+            <option value="header">Cookie 请求头</option>
+            <option value="json">浏览器 JSON</option>
+            <option value="netscape">Netscape cookies.txt</option>
+          </select>
+        </div>
+        <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="在这里粘贴 Cookie 请求头（a=1; b=2）、Cookie-Editor / EditThisCookie 导出的 JSON，或 Netscape cookies.txt…" aria-label="Cookie 输入"></textarea>
+        <div class="panel-foot">
+          <button class="button secondary" id="exampleBtn" type="button">载入示例</button>
+          <button class="button ghost" id="clearBtn" type="button">清空</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <label for="outputFormat">输出格式</label>
+          <select id="outputFormat">
+            <option value="header" selected>Cookie 请求头</option>
+            <option value="json">浏览器 JSON</option>
+            <option value="netscape">Netscape cookies.txt</option>
+          </select>
+        </div>
+        <textarea id="output" spellcheck="false" readonly placeholder="转换结果会出现在这里…" aria-label="Cookie 输出"></textarea>
+        <div class="panel-foot">
+          <button class="button secondary" id="copyBtn" type="button" disabled>复制</button>
+          <button class="button ghost" id="downloadBtn" type="button" disabled>下载</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="settings panel" aria-label="转换选项">
+      <label class="field">
+        <span>默认域名</span>
+        <input id="defaultDomain" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder=".example.com">
+        <small>用于缺少 domain 的 Cookie；若它们没有域名，导出 JSON / cookies.txt 前必须填。</small>
+      </label>
+      <label class="check">
+        <input id="prettyJson" type="checkbox" checked>
+        <span>JSON 缩进格式化</span>
+      </label>
+      <label class="check">
+        <input id="httpOnlyPrefix" type="checkbox" checked>
+        <span>cookies.txt 使用 <code>#HttpOnly_</code> 前缀</span>
+      </label>
+    </section>
+
+    <p id="status" class="status status-info" role="status" aria-live="polite">在左侧粘贴 Cookie 内容后会自动转换。</p>
+    <ul id="warnings" class="warnings" hidden></ul>
+  </main>
+
+  <footer>
+    <span>本地处理，不上传。</span>
+    <span class="sep">·</span>
+    <a href="https://github.com/FAKE-LIE/cookie-converter" target="_blank" rel="noopener">GitHub</a>
+    <span class="sep">·</span>
+    <a href="https://github.com/FAKE-LIE/cookie-converter/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "cookie-converter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "在浏览器本地转换 Cookie 请求头、浏览器 JSON 和 Netscape cookies.txt。",
+  "homepage": "https://FAKE-LIE.github.io/cookie-converter/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FAKE-LIE/cookie-converter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FAKE-LIE/cookie-converter/issues"
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "preview": "python3 -m http.server 4173 --directory docs"
+  }
+}

@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+def repoRoot = rootProject.projectDir.parentFile
+def webDocs = new File(repoRoot, 'docs')
+def generatedAssetsDir = layout.buildDirectory.dir('generated/web-assets').get().asFile
+
+if (!new File(webDocs, 'index.html').exists()) {
+    throw new GradleException('docs/index.html not found. Run "npm run build" in the repository root first.')
+}
+
+def copyWebAssets = tasks.register('copyWebAssets', Copy) {
+    from(webDocs) {
+        exclude '.nojekyll'
+    }
+    into(new File(generatedAssetsDir, 'www'))
+}
+
+android {
+    namespace 'app.cookieconverter'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.cookieconverter'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += [generatedAssetsDir]
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(copyWebAssets)
+}
